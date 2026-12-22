@@ -37,6 +37,7 @@ All parameters are optional — the plugin will fall back to sensible defaults i
 | `banner_image_mobile`  | Background image URL used for the banner on mobile (≤550px). Falls back to `banner_image` when empty. | *(uses `banner_image`)*                                                                 |
 | `banner_url`           | URL of the iframe host that renders the banner.            | `https://icn-dev.github.io/banner-shortcode/banner.html`                                |
 | `iframe_height`        | Iframe height in pixels (minimum 157).                     | `200`                                                                                   |
+| `tracking_id`          | Optional label sent with click tracking to tell banners apart in GA4. | *(empty)*                                                                    |
 
 ### Full Example
 
@@ -47,7 +48,8 @@ All parameters are optional — the plugin will fall back to sensible defaults i
   button_label="Daftar Sekarang"
   banner_image="https://example.com/banner.jpg"
   banner_image_mobile="https://example.com/banner-mobile.jpg"
-  iframe_height="220"]
+  iframe_height="220"
+  tracking_id="investasi-bitcoin-2026"]
 ```
 
 ### Click Tracking (GTM / GA4)
@@ -60,7 +62,8 @@ When the CTA button is clicked, `banner.html` sends a `postMessage` to the paren
   link_source: 'banner_shortcode',
   link_url: '<button_url>',
   link_text: '<button_label>',
-  banner_copy: '<banner_copy>'
+  banner_copy: '<banner_copy>',
+  tracking_id: '<tracking_id>'
 }
 ```
 
@@ -78,7 +81,8 @@ On the parent site, add a GTM **Custom HTML** tag (trigger: All Pages) that forw
       link_source: d.link_source,
       link_url: d.link_url,
       link_text: d.link_text,
-      banner_copy: d.banner_copy
+      banner_copy: d.banner_copy,
+      tracking_id: d.tracking_id
     });
   });
 </script>
