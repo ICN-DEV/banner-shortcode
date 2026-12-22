@@ -49,3 +49,39 @@ All parameters are optional — the plugin will fall back to sensible defaults i
   banner_image_mobile="https://example.com/banner-mobile.jpg"
   iframe_height="220"]
 ```
+
+### Click Tracking (GTM / GA4)
+
+When the CTA button is clicked, `banner.html` sends a `postMessage` to the parent page (the link still opens in a new tab):
+
+```js
+{
+  type: 'banner_shortcode_click',
+  link_source: 'banner_shortcode',
+  link_url: '<button_url>',
+  link_text: '<button_label>',
+  banner_copy: '<banner_copy>'
+}
+```
+
+On the parent site, add a GTM **Custom HTML** tag (trigger: All Pages) that forwards it to the dataLayer:
+
+```html
+<script>
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/icn-dev\.github\.io$/.test(e.origin)) return;
+    var d = e.data;
+    if (!d || d.type !== 'banner_shortcode_click') return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: 'banner_shortcode_click',
+      link_source: d.link_source,
+      link_url: d.link_url,
+      link_text: d.link_text,
+      banner_copy: d.banner_copy
+    });
+  });
+</script>
+```
+
+Then create a Custom Event trigger `banner_shortcode_click` and a GA4 Event tag `link_click` with the parameters above (read via Data Layer Variables). Register `link_source` as a custom dimension in GA4.

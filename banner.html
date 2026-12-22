@@ -98,25 +98,64 @@
         results = regex.exec(url);
       if (!results) return null;
       if (!results[2]) return '';
-      return decodeURIComponent(results[2].replace(/\+/g, ' '));
+      try {
+        return decodeURIComponent(results[2].replace(/\+/g, ' '));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Only allow absolute http(s) URLs; returns the normalized (percent-encoded) href or null.
+    function safeHttpUrl(value) {
+      if (!value) return null;
+      try {
+        var parsed = new URL(value);
+        return /^https?:$/.test(parsed.protocol) ? parsed.href : null;
+      } catch (e) {
+        return null;
+      }
     }
 
     // Get parameters from the URL or use default values
     var bannerCopy = getParameterByName('banner_copy') || 'Mulai Investasi Bitcoin di Indodax';
-    var buttonURL = getParameterByName('button_url') || 'https://coinvestasi.com/';
+    var buttonURL = safeHttpUrl(getParameterByName('button_url')) || 'https://coinvestasi.com/';
     var buttonLabel = getParameterByName('button_label') || 'Daftar';
-    var bannerImage = getParameterByName('banner_image');
-    var bannerImageMobile = getParameterByName('banner_image_mobile');
+    var bannerImage = safeHttpUrl(getParameterByName('banner_image'));
+    var bannerImageMobile = safeHttpUrl(getParameterByName('banner_image_mobile'));
 
     if (bannerImage) {
-      document.documentElement.style.setProperty('--banner-image', `url("${bannerImage}")`);
+      document.documentElement.style.setProperty('--banner-image', 'url("' + bannerImage + '")');
     }
 
     if (bannerImageMobile) {
-      document.documentElement.style.setProperty('--banner-image-mobile', `url("${bannerImageMobile}")`);
+      document.documentElement.style.setProperty('--banner-image-mobile', 'url("' + bannerImageMobile + '")');
     }
 
-    document.getElementById('dynamicBanner').innerHTML = `<p>${bannerCopy}</p><a target="_blank" href="${buttonURL}" class="button">${buttonLabel}</a>`;
+    // Build the banner with DOM APIs (textContent) so URL params are never parsed as HTML.
+    var banner = document.getElementById('dynamicBanner');
+    var copyEl = document.createElement('p');
+    copyEl.textContent = bannerCopy;
+    var buttonEl = document.createElement('a');
+    buttonEl.className = 'button';
+    buttonEl.target = '_blank';
+    buttonEl.rel = 'noopener';
+    buttonEl.href = buttonURL;
+    buttonEl.textContent = buttonLabel;
+    banner.appendChild(copyEl);
+    banner.appendChild(buttonEl);
+
+    // Notify the parent page (where GTM runs) that the CTA was clicked.
+    // The link still opens in a new tab as usual; this only sends a signal.
+    buttonEl.addEventListener('click', function () {
+      if (window.parent === window) return;
+      window.parent.postMessage({
+        type: 'banner_shortcode_click',
+        link_source: 'banner_shortcode',
+        link_url: buttonURL,
+        link_text: buttonLabel,
+        banner_copy: bannerCopy
+      }, '*');
+    });
   </script>
 
 </body>
