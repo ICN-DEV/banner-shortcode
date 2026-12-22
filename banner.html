@@ -122,6 +122,7 @@
     var buttonLabel = getParameterByName('button_label') || 'Daftar';
     var bannerImage = safeHttpUrl(getParameterByName('banner_image'));
     var bannerImageMobile = safeHttpUrl(getParameterByName('banner_image_mobile'));
+    var trackingId = getParameterByName('tracking_id') || '';
 
     if (bannerImage) {
       document.documentElement.style.setProperty('--banner-image', 'url("' + bannerImage + '")');
@@ -153,7 +154,8 @@
         link_source: 'banner_shortcode',
         link_url: buttonURL,
         link_text: buttonLabel,
-        banner_copy: bannerCopy
+        banner_copy: bannerCopy,
+        tracking_id: trackingId
       }, '*');
     });
   </script>

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Banner Shortcode
  * Description: A custom plugin for embedding a banner with dynamic content.
- * Version: 2.9.0
+ * Version: 2.10.0
  * Author: Dicky Pratama A
  */
 
@@ -20,6 +20,7 @@ function banner_customs_shortcode($atts) {
         'banner_image_mobile' => '',
         'banner_url' => 'https://icn-dev.github.io/banner-shortcode/banner.html',
         'iframe_height' => 200,
+        'tracking_id' => '',
     );
 
     $atts = shortcode_atts($defaults, $atts, 'banner_customs');
@@ -51,6 +52,12 @@ function banner_customs_shortcode($atts) {
         'banner_image' => $banner_image,
         'banner_image_mobile' => $banner_image_mobile,
     );
+
+    // Optional label sent with click tracking so each banner can be told apart in GA4.
+    $tracking_id = sanitize_text_field($atts['tracking_id']);
+    if ('' !== $tracking_id) {
+        $query_args['tracking_id'] = $tracking_id;
+    }
 
     $dynamic_url = add_query_arg($query_args, $banner_url);
 
